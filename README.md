@@ -13,7 +13,7 @@ KNE strengthens sustainable forest management, climate-smart landscape developme
 | File | Purpose |
 |---|---|
 | `index.html` | Complete single-page website (HTML + CSS + JS, no build step) |
-| `assets/hero-cover.jpg` | Hero background image |
+| `kne-hero-concept.png` | Hero background image |
 
 ## Local preview
 
