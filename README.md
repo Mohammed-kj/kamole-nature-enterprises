@@ -9,7 +9,7 @@ Official website for **Kamole Nature Enterprises** — an integrated nature-base
 | File | Purpose |
 |---|---|
 | `index.html` | Complete single-page website (HTML + CSS + JS, no build step) |
-| `hero-cover.jpg` | Hero background and social-share image |
+| `kne-hero-concept.png` | Hero background and social-share image |
 
 ## Page sections
 
