@@ -97,6 +97,7 @@ p{color:var(--ink-soft)}
 .nav.scrolled .nav-links a{color:var(--forest-900)}
 .nav.scrolled .burger{color:var(--forest-900)}
 .nav.scrolled .nav-cta{color:#fff!important}
+body.nav-open{overflow:hidden}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:flex;align-items:center;gap:11px;flex-shrink:0}
 .brand-mark{
@@ -127,7 +128,13 @@ p{color:var(--ink-soft)}
 }
 .nav-cta::after{display:none}
 .nav-cta:hover{background:var(--forest-600);transform:translateY(-1px)}
-.burger{display:none;background:none;border:none;cursor:pointer;padding:8px;color:var(--forest-900)}
+.nav-backdrop{
+  position:fixed;inset:0;z-index:98;border:0;
+  background:rgba(8,24,15,.56);opacity:0;visibility:hidden;
+  transition:opacity .28s ease,visibility .28s ease;cursor:pointer;
+}
+.nav-backdrop.show{opacity:1;visibility:visible}
+.burger{display:none;background:none;border:none;cursor:pointer;padding:11px;color:var(--forest-900)}
 .burger span{display:block;width:22px;height:1.8px;background:currentColor;margin:4.5px 0;transition:.3s}
 
 /* ---------- hero ---------- */
@@ -470,7 +477,7 @@ footer{background:var(--forest-950);color:rgba(255,255,255,.66);padding:clamp(52
   .nav-links.open{transform:none}
   .nav-links a{font-size:1rem}
   .nav-links .nav-cta{width:100%;text-align:center;justify-content:center}
-  .burger{display:block;z-index:101}
+  .burger{display:block;z-index:101;min-width:44px;min-height:44px}
   .burger.open span:nth-child(1){transform:translateY(6.3px) rotate(45deg)}
   .burger.open span:nth-child(2){opacity:0}
   .burger.open span:nth-child(3){transform:translateY(-6.3px) rotate(-45deg)}
@@ -750,6 +757,7 @@ p{color:#3d4d43}
   body{font-size:16.5px}
   .pillar-grid.eight,.toc-flow,.path-grid{grid-template-columns:1fr}
   .hero-chips{margin-top:-12px}
+  .hero-bg{background-position:72% 26%}
   .stat-cap{text-align:left}
   .tablebox th,.tablebox td{padding:12px 12px}
   .to-top{right:14px;bottom:14px}
@@ -787,7 +795,8 @@ p{color:#3d4d43}
         <li><a href="#contact" class="nav-cta">Contact us</a></li>
       </ul>
     </nav>
-    <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    <button class="nav-backdrop" id="navBackdrop" type="button" aria-label="Close navigation" disabled></button>
+    <button class="burger" id="burger" aria-label="Open navigation" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
   </div>
 </header>
 
@@ -1450,21 +1459,39 @@ p{color:#3d4d43}
   onScroll();
   toTop.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
 
-  var burger = document.getElementById('burger'), links = document.getElementById('navLinks');
-  function closeMenu(){
+  var burger = document.getElementById('burger'), links = document.getElementById('navLinks'),
+      backdrop = document.getElementById('navBackdrop');
+  function closeMenu(restoreFocus){
     burger.classList.remove('open'); links.classList.remove('open');
     burger.setAttribute('aria-expanded','false');
+    burger.setAttribute('aria-label','Open navigation');
+    backdrop.classList.remove('show'); backdrop.disabled = true;
+    document.body.classList.remove('nav-open');
+    if(restoreFocus) burger.focus();
   }
   burger.addEventListener('click', function(){
-    var open = links.classList.toggle('open');
-    burger.classList.toggle('open', open);
-    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if(links.classList.contains('open')){
+      closeMenu(false);
+      return;
+    }
+    links.classList.add('open');
+    burger.classList.add('open');
+    burger.setAttribute('aria-expanded','true');
+    burger.setAttribute('aria-label','Close navigation');
+    backdrop.disabled = false;
+    backdrop.classList.add('show');
+    document.body.classList.add('nav-open');
+    links.querySelector('a').focus({preventScroll:true});
   });
-  links.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', closeMenu); });
-  document.addEventListener('click', function(e){
-    if(links.classList.contains('open') && !links.contains(e.target) && !burger.contains(e.target)) closeMenu();
+  backdrop.addEventListener('click', function(){ closeMenu(true); });
+  links.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      if(links.classList.contains('open')) closeMenu(true);
+    });
   });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMenu(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && links.classList.contains('open')) closeMenu(true);
+  });
 
   var reveals = document.querySelectorAll('.reveal');
   if('IntersectionObserver' in window){
